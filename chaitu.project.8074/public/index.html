@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chaitu Vault" />
+  <title>Chaitu Vault — Unlimited Images &amp; Contacts</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Ambient Animated Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Celebration Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Hero Header -->
+    <header class="hero-header glass-panel">
+      <div class="hero-left">
+        <div class="brand-badge">
+          <span class="pulse-dot"></span>
+          <span>First Project • Unlimited Local Vault</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="gradient-text">Chaitu Vault</span>
+          <span class="hero-emoji" aria-hidden="true">✨</span>
+        </h1>
+        <p class="hero-subtitle">
+          Save unlimited important images &amp; write your personal contacts list — stored safely on your computer and ready to redownload anytime.
+        </p>
+      </div>
+
+      <div class="hero-right">
+        <div class="stats-grid">
+          <div class="stat-card" data-stat="images">
+            <span class="stat-icon">🖼️</span>
+            <div>
+              <div class="stat-value" id="stat-images">0</div>
+              <div class="stat-label">Images Saved</div>
+            </div>
+          </div>
+          <div class="stat-card" data-stat="storage">
+            <span class="stat-icon">💾</span>
+            <div>
+              <div class="stat-value" id="stat-storage">0 B</div>
+              <div class="stat-label">Disk Used</div>
+            </div>
+          </div>
+          <div class="stat-card" data-stat="contacts">
+            <span class="stat-icon">📇</span>
+            <div>
+              <div class="stat-value" id="stat-contacts">0</div>
+              <div class="stat-label">Contacts Saved</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button id="open-install-btn" class="btn btn-primary btn-sm" title="Install on Mobile or Desktop">
+            <span>📲</span>
+            <span>Install App</span>
+          </button>
+          <button id="open-downloads-btn" class="btn btn-secondary btn-sm" title="Download App, Mobile Offline Version, or Full Backups">
+            <span>⬇️</span>
+            <span>Download Options</span>
+          </button>
+          <button id="theme-toggle" class="icon-btn theme-btn" title="Switch Light / Dark theme" aria-label="Toggle theme">
+            <span class="theme-icon-dark">🌙</span>
+            <span class="theme-icon-light">☀️</span>
+            <span class="theme-label">Theme</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Animated Navigation Tabs -->
+    <nav class="tab-bar glass-panel" role="tablist" aria-label="Vault Sections">
+      <div class="tab-indicator" id="tab-indicator"></div>
+      <button
+        class="tab-btn active"
+        role="tab"
+        id="tab-images"
+        aria-selected="true"
+        aria-controls="panel-images"
+        data-tab="images"
+      >
+        <span class="tab-icon">🖼️</span>
+        <span>Important Images</span>
+        <span class="tab-pill" id="tab-count-images">0</span>
+      </button>
+      <button
+        class="tab-btn"
+        role="tab"
+        id="tab-contacts"
+        aria-selected="false"
+        aria-controls="panel-contacts"
+        data-tab="contacts"
+      >
+        <span class="tab-icon">✍️</span>
+        <span>Contacts List (Write &amp; Save)</span>
+        <span class="tab-pill" id="tab-count-contacts">0</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-stage">
+      <!-- ==================== IMAGES PANEL ==================== -->
+      <section id="panel-images" class="tab-panel active" role="tabpanel" aria-labelledby="tab-images">
+        <!-- Upload Studio -->
+        <div class="upload-studio glass-panel">
+          <div class="studio-header">
+            <div>
+              <h2>Save Important Images</h2>
+              <p>Upload any number of photos, IDs, receipts, or memories. Original quality is preserved for redownload.</p>
+            </div>
+            <button id="download-all-images-btn" class="btn btn-secondary" title="Redownload all saved images as a ZIP file">
+              <span>📦</span>
+              <span>Redownload All (ZIP)</span>
+            </button>
+          </div>
+
+          <div class="upload-meta-row">
+            <div class="field-group">
+              <label for="img-title-input">Title (optional)</label>
+              <input id="img-title-input" type="text" placeholder="e.g. Passport Scan, Family Photo..." maxlength="120" />
+            </div>
+            <div class="field-group">
+              <label for="img-category-input">Category</label>
+              <select id="img-category-input">
+                <option value="Personal">Personal</option>
+                <option value="Documents">Documents</option>
+                <option value="Family">Family</option>
+                <option value="Memories">Memories</option>
+                <option value="Work">Work</option>
+                <option value="IDs">IDs &amp; Cards</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field-group field-notes">
+              <label for="img-notes-input">Notes (optional)</label>
+              <input id="img-notes-input" type="text" placeholder="Short note about this image..." maxlength="300" />
+            </div>
+          </div>
+
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop images here or click to browse">
+            <input id="image-file-input" type="file" accept="image/*" multiple hidden />
+            <div class="drop-zone-content">
+              <div class="upload-orb">
+                <span class="upload-arrow">⬆️</span>
+              </div>
+              <h3>Drag &amp; drop unlimited images here</h3>
+              <p>or <span class="browse-link">click to choose files</span> (PNG, JPG, WEBP, GIF, SVG — multiple files supported)</p>
+            </div>
+            <div id="upload-progress-wrap" class="upload-progress-wrap hidden">
+              <div class="progress-info">
+                <span id="upload-status-text">Saving images...</span>
+                <span id="upload-percent-text">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="upload-progress-bar" class="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gallery Filter Toolbar -->
+        <div class="toolbar glass-panel">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input id="image-search-input" type="search" placeholder="Search images by title, filename, or note..." />
+          </div>
+
+          <div class="filter-chips" id="image-category-chips">
+            <button class="chip active" data-category="all">All</button>
+            <button class="chip" data-category="Personal">Personal</button>
+            <button class="chip" data-category="Documents">Documents</button>
+            <button class="chip" data-category="Family">Family</button>
+            <button class="chip" data-category="Memories">Memories</button>
+            <button class="chip" data-category="Work">Work</button>
+            <button class="chip" data-category="IDs">IDs</button>
+          </div>
+
+          <button id="image-fav-filter" class="chip fav-chip" aria-pressed="false">
+            <span>⭐</span> Favorites
+          </button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="images-grid" class="images-grid"></div>
+
+        <!-- Empty State -->
+        <div id="images-empty" class="empty-state glass-panel hidden">
+          <div class="empty-anim">🖼️</div>
+          <h3>No images saved yet</h3>
+          <p>Drop your first important image above — it will be saved directly to your vault and ready to redownload anytime.</p>
+        </div>
+      </section>
+
+      <!-- ==================== CONTACTS PANEL ==================== -->
+      <section id="panel-contacts" class="tab-panel" role="tabpanel" aria-labelledby="tab-contacts">
+        <div class="contacts-layout">
+          <!-- Write & Save Contact Form -->
+          <aside class="contact-editor glass-panel">
+            <div class="editor-header">
+              <h2 id="contact-form-title">✍️ Write &amp; Save Contact</h2>
+              <p id="contact-form-subtitle">Type contact details below and save them to your list.</p>
+            </div>
+
+            <form id="contact-form" class="contact-form" novalidate>
+              <input type="hidden" id="contact-edit-id" value="" />
+
+              <div class="field-group">
+                <label for="contact-name">Full Name <span class="req">*</span></label>
+                <input id="contact-name" type="text" placeholder="e.g. Rahul Sharma" required maxlength="100" />
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="contact-phone">Phone Number</label>
+                  <input id="contact-phone" type="tel" placeholder="e.g. +91 98765 43210" maxlength="40" />
+                </div>
+                <div class="field-group">
+                  <label for="contact-category">Group</label>
+                  <select id="contact-category">
+                    <option value="Personal">Personal</option>
+                    <option value="Family">Family</option>
+                    <option value="Friends">Friends</option>
+                    <option value="Work">Work</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Services">Services</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="contact-email">Email Address</label>
+                <input id="contact-email" type="email" placeholder="e.g. rahul@example.com" maxlength="120" />
+              </div>
+
+              <div class="field-group">
+                <label for="contact-address">Address</label>
+                <input id="contact-address" type="text" placeholder="City, Street, or Landmark" maxlength="200" />
+              </div>
+
+              <div class="field-group">
+                <label for="contact-notes">Notes</label>
+                <textarea id="contact-notes" rows="3" placeholder="Write anything important to remember..." maxlength="500"></textarea>
+              </div>
+
+              <label class="checkbox-row">
+                <input id="contact-favorite" type="checkbox" />
+                <span>⭐ Mark as Favorite Contact</span>
+              </label>
+
+              <div class="form-actions">
+                <button type="submit" id="contact-save-btn" class="btn btn-primary btn-glow">
+                  <span>💾</span>
+                  <span id="contact-save-label">Save Contact</span>
+                </button>
+                <button type="button" id="contact-cancel-btn" class="btn btn-ghost hidden">Cancel Edit</button>
+              </div>
+            </form>
+          </aside>
+
+          <!-- Contacts List & Redownload Tools -->
+          <div class="contacts-directory">
+            <div class="toolbar glass-panel contacts-toolbar">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input id="contact-search-input" type="search" placeholder="Search name, phone, email, notes..." />
+              </div>
+
+              <div class="export-actions">
+                <a id="export-vcf-btn" class="btn btn-secondary btn-sm" href="/api/contacts/export?format=vcf" download>
+                  📲 Redownload .VCF
+                </a>
+                <a id="export-csv-btn" class="btn btn-secondary btn-sm" href="/api/contacts/export?format=csv" download>
+                  📊 Redownload .CSV
+                </a>
+                <a id="export-json-btn" class="btn btn-secondary btn-sm" href="/api/contacts/export?format=json" download>
+                  🗂️ Redownload .JSON
+                </a>
+                <button type="button" id="import-contacts-btn" class="btn btn-ghost btn-sm" title="Restore contacts from a .json backup">
+                  📥 Restore JSON
+                </button>
+                <input id="import-contacts-input" type="file" accept=".json,application/json" hidden />
+              </div>
+            </div>
+
+            <div class="toolbar glass-panel sub-toolbar">
+              <div class="filter-chips" id="contact-category-chips">
+                <button class="chip active" data-category="all">All</button>
+                <button class="chip" data-category="Personal">Personal</button>
+                <button class="chip" data-category="Family">Family</button>
+                <button class="chip" data-category="Friends">Friends</button>
+                <button class="chip" data-category="Work">Work</button>
+                <button class="chip" data-category="Emergency">Emergency</button>
+              </div>
+              <button id="contact-fav-filter" class="chip fav-chip" aria-pressed="false">
+                <span>⭐</span> Favorites
+              </button>
+            </div>
+
+            <div id="contacts-grid" class="contacts-grid"></div>
+
+            <div id="contacts-empty" class="empty-state glass-panel hidden">
+              <div class="empty-anim">📇</div>
+              <h3>Your contacts list is empty</h3>
+              <p>Write a contact on the left and click <strong>Save Contact</strong>. You can redownload individual `.vcf` cards or export all contacts anytime!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fullscreen Image Lightbox Modal -->
+  <div id="lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Image Preview">
+    <div class="lightbox-card glass-panel">
+      <button id="lightbox-close" class="modal-close" aria-label="Close preview">✕</button>
+      <div class="lightbox-media">
+        <button id="lightbox-prev" class="nav-arrow prev" aria-label="Previous image">‹</button>
+        <img id="lightbox-img" src="" alt="" />
+        <button id="lightbox-next" class="nav-arrow next" aria-label="Next image">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <div class="lightbox-meta">
+          <h3 id="lightbox-title"></h3>
+          <p id="lightbox-details"></p>
+          <p id="lightbox-notes" class="lightbox-notes"></p>
+        </div>
+        <div class="lightbox-actions">
+          <button id="lightbox-fav-btn" class="btn btn-ghost">⭐ Favorite</button>
+          <a id="lightbox-download-btn" class="btn btn-primary" href="#" download>⬇️ Redownload Original</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Image Metadata Modal -->
+  <div id="edit-image-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Image Details">
+    <div class="small-modal glass-panel">
+      <button id="edit-image-close" class="modal-close" aria-label="Close">✕</button>
+      <h3>✏️ Edit Image Details</h3>
+      <form id="edit-image-form" class="contact-form">
+        <input type="hidden" id="edit-image-id" />
+        <div class="field-group">
+          <label for="edit-image-title">Title</label>
+          <input id="edit-image-title" type="text" required maxlength="120" />
+        </div>
+        <div class="field-group">
+          <label for="edit-image-category">Category</label>
+          <select id="edit-image-category">
+            <option value="Personal">Personal</option>
+            <option value="Documents">Documents</option>
+            <option value="Family">Family</option>
+            <option value="Memories">Memories</option>
+            <option value="Work">Work</option>
+            <option value="IDs">IDs &amp; Cards</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="edit-image-notes">Notes</label>
+          <textarea id="edit-image-notes" rows="3" maxlength="300"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Install & Download Options Modal -->
+  <div id="download-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Install and Download Options">
+    <div class="download-modal glass-panel">
+      <button id="download-modal-close" class="modal-close" aria-label="Close">✕</button>
+      <div class="download-modal-head">
+        <h2>📲 Install on Mobile &amp; Download Options</h2>
+        <p>Use Chaitu Vault on Android, iPhone, or Windows — or download portable copies anytime.</p>
+      </div>
+
+      <div class="download-cards">
+        <div class="download-option-card">
+          <div class="opt-icon">📱</div>
+          <div class="opt-body">
+            <h3>Install on Mobile / Desktop (PWA)</h3>
+            <p id="install-status-text">Install as a standalone app icon on your Home Screen or Desktop.</p>
+            <div id="lan-url-box" class="lan-url-box hidden">
+              <img id="lan-qr-img" class="lan-qr-img" src="/api/app/lan-qr.svg" alt="Scan QR on mobile" width="96" height="96" />
+              <div class="lan-url-details">
+                <span>Scan with phone camera or open:</span>
+                <div class="lan-url-row">
+                  <code id="lan-url-code"></code>
+                  <button type="button" id="copy-lan-url-btn" class="copy-mini-btn">Copy</button>
+                </div>
+              </div>
+            </div>
+            <p class="hint-text">
+              <strong>Android:</strong> Open the Mobile Wi-Fi Link in Chrome → tap <strong>⋮ Menu → Install app / Add to Home screen</strong>.<br />
+              <strong>iPhone:</strong> Open in Safari → tap <strong>Share ⬆️ → Add to Home Screen</strong>.
+            </p>
+          </div>
+          <button type="button" id="trigger-pwa-install-btn" class="btn btn-primary btn-sm">Install Now</button>
+        </div>
+
+        <div class="download-option-card server-only-opt">
+          <div class="opt-icon">⚡</div>
+          <div class="opt-body">
+            <h3>Download Offline Mobile App (.HTML)</h3>
+            <p>A single portable file you can send to your phone and open offline — saves images &amp; contacts right on your phone.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="/api/app/download-mobile-html" download="chaitu-vault-mobile.html">⬇️ Download .HTML</a>
+        </div>
+
+        <div class="download-option-card server-only-opt">
+          <div class="opt-icon">💻</div>
+          <div class="opt-body">
+            <h3>Download Full App Package (.ZIP)</h3>
+            <p>Download the complete Chaitu Vault project folder (server + UI + launcher) to keep or move to any computer.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/api/app/download-bundle" download="chaitu-vault-app.zip">⬇️ Download App .ZIP</a>
+        </div>
+
+        <div class="download-option-card">
+          <div class="opt-icon">📦</div>
+          <div class="opt-body">
+            <h3>Redownload Your Saved Vault Data</h3>
+            <p>Download all your saved images or contacts anytime.</p>
+          </div>
+          <div class="opt-mini-actions">
+            <button type="button" id="modal-dl-images-btn" class="btn btn-secondary btn-sm">🖼️ All Images (.ZIP)</button>
+            <button type="button" id="modal-dl-vcf-btn" class="btn btn-secondary btn-sm">📇 Contacts (.VCF)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-Tap Floating Install Banner -->
+  <div id="quick-install-banner" class="quick-install-banner glass-panel hidden" role="region" aria-label="Install App">
+    <div class="quick-install-text">
+      <strong>📲 Install Chaitu Vault</strong>
+      <span>Instant 1-tap app shortcut</span>
+    </div>
+    <button type="button" id="quick-install-btn" class="btn btn-primary btn-sm">Install Now</button>
+    <button type="button" id="quick-install-dismiss" class="modal-close quick-dismiss" aria-label="Dismiss">✕</button>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
